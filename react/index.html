@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premier League Top Trumps Arena</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        plPurple: '#3D195B',
+                        plGreen: '#00ff87',
+                        plPink: '#E90052',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- React and ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel CDN for inline JSX transpilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #0f172a;
+        }
+
+        /* 3D Card Flipping Styles */
+        .perspective-preserve {
+            perspective: 1000px;
+        }
+        
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* Holographic Shiny Sheen sweeping effect */
+        @keyframes shiny-sweep {
+            0% { background-position: -200% 0%; }
+            105% { background-position: 200% 0%; }
+            150% { background-position: 200% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        .shiny-gradient {
+            background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.7) 50%, transparent 60%);
+            background-size: 200% 100%;
+            animation: shiny-sweep 3.5s linear infinite;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-100 flex flex-col justify-between">
+
+    <!-- Root target container for React injection -->
+    <div id="root" class="w-full flex-grow flex flex-col"></div>
+
+    <!-- React Applet Application Definition -->
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Authentic Official Premier League Logos/Portraits CDN Assets and stats
+        const CLUBS = {
+            mancity: {
+                name: 'Manchester City',
+                badgeId: 43,
+                primaryColor: '#6CABDD',
+                secondaryColor: '#1C2C5B',
+            },
+            liverpool: {
+                name: 'Liverpool FC',
+                badgeId: 14,
+                primaryColor: '#C8102E',
+                secondaryColor: '#F6EB61',
+            },
+            arsenal: {
+                name: 'Arsenal FC',
+                badgeId: 3,
+                primaryColor: '#EF0107',
+                secondaryColor: '#063672',
+            },
+            chelsea: {
+                name: 'Chelsea FC',
+                badgeId: 8,
+                primaryColor: '#034694',
+                secondaryColor: '#EE242C',
+            },
+            tottenham: {
+                name: 'Tottenham Hotspur',
+                badgeId: 6,
+                primaryColor: '#132257',
+                secondaryColor: '#FFFFFF',
+            },
+            manunited: {
+                name: 'Manchester United',
+                badgeId: 1,
+                primaryColor: '#DA291C',
+                secondaryColor: '#000000',
+            },
+        };
+
+        const PLAYERS_DATABASE = [
+            {
+                player: {
+                    name: 'Erling Haaland',
+                    pid: '223024',
+                    goals: 101,
+                    assists: 15,
+                    speed: 94,
+                    skill: 89,
+                },
+                team: CLUBS.mancity,
+            },
+            {
+                player: {
+                    name: 'Mohamed Salah',
+                    pid: '118748',
+                    goals: 157,
+                    assists: 72,
+                    speed: 92,
+                    skill: 93,
+                },
+                team: CLUBS.liverpool,
+            },
+            {
+                player: {
+                    name: 'Bukayo Saka',
+                    pid: '223340',
+                    goals: 62,
+                    assists: 58,
+                    speed: 88,
+                    skill: 90,
+                },
+                team: CLUBS.arsenal,
+            },
+            {
+                player: {
+                    name: 'Cole Palmer',
+                    pid: '484081',
+                    goals: 30,
+                    assists: 22,
+                    speed: 84,
+                    skill: 93,
+                },
+                team: CLUBS.chelsea,
+            },
+            {
+                player: {
+                    name: 'Heung-min Son',
+                    pid: '85971',
+                    goals: 120,
+                    assists: 64,
+                    speed: 90,
+                    skill: 91,
+                },
+                team: CLUBS.tottenham,
+            },
+            {
+                player: {
+                    name: 'Bruno Fernandes',
+                    pid: '141746',
+                    goals: 81,
+                    assists: 69,
+                    speed: 78,
+                    skill: 92,
+                },
+                team: CLUBS.manunited,
+            },
+        ];
+
+        // Isolated Card Layout Component
+        const TopTrumpsCard = ({ player, team, isShiny = false, activeStat = null, isClickable = true, onStatSelect }) => {
+            const bgPrimary = team.primaryColor || '#3D195B';
+            const bgSecondary = team.secondaryColor || '#E90052';
+            const badgeUrl = `https://resources.premierleague.com/premierleague/badges/t${team.badgeId}.png`;
+            const portraitUrl = `https://resources.premierleague.com/premierleague/photos/players/250x250/${player.pid}.png`;
+
+            const statsList = [
+                { label: 'Goals', key: 'goals', value: player.goals, icon: '⚽' },
+                { label: 'Assists', key: 'assists', value: player.assists, icon: '🅰️' },
+                { label: 'Speed', key: 'speed', value: player.speed, icon: '⚡' },
+                { label: 'Skill', key: 'skill', value: player.skill, icon: '✨' },
+            ];
+
+            return (
+                <div
+                    className={`relative w-72 h-[450px] rounded-3xl overflow-hidden shadow-2xl transition-all duration-500 ease-out transform hover:-translate-y-3 hover:rotate-1 hover:shadow-[0_25px_50px_-12px_rgba(61,25,91,0.45)] select-none border-4 ${
+                        isShiny ? 'border-[#00ff87]' : 'border-white/80'
+                    }`}
+                    style={{ background: '#0F172A' }}
+                >
+                    {/* Dynamic Shiny metallic linear swept layout */}
+                    {isShiny && <div className="absolute inset-0 z-30 pointer-events-none mix-blend-color-dodge opacity-60 shiny-gradient" />}
+
+                    <div className="flex flex-col h-full w-full">
+                        {/* Club Identity Gradient */}
+                        <div
+                            className="relative w-full h-[190px] flex items-end justify-center overflow-hidden transition-all duration-700"
+                            style={{ background: `linear-gradient(135deg, ${bgPrimary} 0%, ${bgSecondary} 100%)` }}
+                        >
+                            <img src={badgeUrl} alt="" className="absolute top-2 right-2 w-20 h-20 opacity-15 pointer-events-none filter brightness-0 invert" />
+                            <div className="absolute bottom-[-40px] w-48 h-48 bg-white/10 blur-3xl rounded-full" />
+
+                            {/* Badge Icon */}
+                            <div className="absolute top-4 left-4 z-10 w-10 h-10 p-1 bg-white rounded-xl shadow-lg flex items-center justify-center transition-transform hover:scale-110">
+                                <img src={badgeUrl} alt="Club Crest" className="w-full h-full object-contain" />
+                            </div>
+
+                            {/* High-res character portrait */}
+                            <div className="relative z-10 w-44 h-44 flex items-end justify-center transition-all duration-300 hover:scale-105">
+                                <img
+                                    src={portraitUrl}
+                                    alt={player.name}
+                                    className="w-full h-full object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]"
+                                    onError={(e) => {
+                                        e.target.src = "https://resources.premierleague.com/premierleague/photos/players/250x250/photo-missing.png";
+                                    }}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Name panel header */}
+                        <div className="w-full bg-[#3D195B] py-2.5 px-3 z-10 flex items-center justify-between border-y border-white/5 shadow-md">
+                            <span className="text-white text-sm font-black tracking-widest uppercase truncate max-w-[70%]">
+                                {player.name}
+                            </span>
+                            <span className="text-[#00ff87] text-[10px] font-bold tracking-tight bg-black/30 px-2.5 py-0.5 rounded-full uppercase">
+                                {team.name.split(' ')[0]}
+                            </span>
+                        </div>
+
+                        {/* Attr Specs Metrics Arena */}
+                        <div className="flex-1 bg-slate-900 p-4 flex flex-col justify-between space-y-2">
+                            {statsList.map((stat) => {
+                                const isHighlight = activeStat === stat.key;
+                                return (
+                                    <button
+                                        key={stat.key}
+                                        disabled={!isClickable}
+                                        onClick={() => onStatSelect?.(stat.label, stat.value)}
+                                        className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition-all duration-300 ${
+                                            isHighlight
+                                                ? 'bg-[#3D195B]/40 border-[#00ff87] text-white shadow-[0_0_15px_rgba(0,255,135,0.25)] scale-[1.03]'
+                                                : isClickable
+                                                ? 'bg-slate-800/60 border-slate-705/50 hover:bg-slate-800 hover:border-slate-600 text-slate-200'
+                                                : 'bg-slate-800/40 border-slate-800/40 text-slate-400'
+                                        }`}
+                                    >
+                                        <div className="flex items-center space-x-3">
+                                            <span className="text-lg">{stat.icon}</span>
+                                            <span className={`text-xs font-bold tracking-wider uppercase ${isHighlight ? 'text-[#00ff87]' : 'text-slate-300'}`}>
+                                                {stat.label}
+                                            </span>
+                                        </div>
+                                        <div className={`text-sm font-black px-3 py-1 rounded-lg transition-all duration-300 ${isHighlight ? 'bg-[#00ff87] text-[#3D195B] font-extrabold shadow-lg' : 'bg-slate-700 text-white'}`}>
+                                            {stat.value}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Main Duel Arena Game Loop Application Inside plain single file
+        const App = () => {
+            const [playerDeck, setPlayerDeck] = useState([]);
+            const [aiDeck, setAiDeck] = useState([]);
+            const [gameState, setGameState] = useState('IDLE'); // IDLE, DEALING, PLAYING, REVEAL, GAME_OVER
+
+            const [currentPlayerCard, setCurrentPlayerCard] = useState(null);
+            const [currentAiCard, setCurrentAiCard] = useState(null);
+
+            const [activeStat, setActiveStat] = useState(null);
+            const [roundWinner, setRoundWinner] = useState(null);
+            const [statusText, setStatusText] = useState('');
+            const [isAiFlipped, setIsAiFlipped] = useState(false);
+
+            const startGame = () => {
+                setGameState('DEALING');
+                setActiveStat(null);
+                setRoundWinner(null);
+                setIsAiFlipped(false);
+                setStatusText('Dealing secure match envelopes...');
+
+                // Random deck splition
+                const shuffled = [...PLAYERS_DATABASE].sort(() => Math.random() - 0.5);
+                const half = Math.ceil(shuffled.length / 2);
+                const pDeck = shuffled.slice(0, half);
+                const aDeck = shuffled.slice(half);
+
+                setTimeout(() => {
+                    setPlayerDeck(pDeck);
+                    setAiDeck(aDeck);
+                    setCurrentPlayerCard(pDeck[0]);
+                    setCurrentAiCard(aDeck[0]);
+                    setGameState('PLAYING');
+                    setStatusText('Decks verified! Select an attribute on your card.');
+                }, 1500);
+            };
+
+            useEffect(() => {
+                startGame();
+            }, []);
+
+            const selectStat = (statLabel, value) => {
+                if (gameState !== 'PLAYING' || activeStat) return;
+
+                const statKey = statLabel.toLowerCase();
+                setActiveStat(statKey);
+                setIsAiFlipped(true);
+                setGameState('REVEAL');
+
+                const aiValue = currentAiCard ? currentAiCard.player[statKey] : 0;
+
+                setTimeout(() => {
+                    let winner = 'DRAW';
+                    let text = '';
+
+                    if (value > aiValue) {
+                        winner = 'PLAYER';
+                        text = `Excellent Turn! Erling & Saka score victory round (${value} vs ${aiValue})!`;
+                    } else if (value < aiValue) {
+                        winner = 'AI';
+                        text = `Goal conceding! AI metrics take this round (${aiValue} vs ${value})!`;
+                    } else {
+                        winner = 'DRAW';
+                        text = `Deadlocked match! Splitting round cards back...`;
+                    }
+
+                    setRoundWinner(winner);
+                    setStatusText(text);
+                }, 600);
+            };
+
+            const nextRound = () => {
+                const nextPDeck = playerDeck.slice(1);
+                const nextADeck = aiDeck.slice(1);
+
+                if (roundWinner === 'PLAYER') {
+                    nextPDeck.push(currentPlayerCard, currentAiCard);
+                } else if (roundWinner === 'AI') {
+                    nextADeck.push(currentAiCard, currentPlayerCard);
+                } else {
+                    nextPDeck.push(currentPlayerCard);
+                    nextADeck.push(currentAiCard);
+                }
+
+                setActiveStat(null);
+                setRoundWinner(null);
+                setIsAiFlipped(false);
+
+                if (nextPDeck.length === 0 || nextADeck.length === 0) {
+                    setGameState('GAME_OVER');
+                    setPlayerDeck(nextPDeck);
+                    setAiDeck(nextADeck);
+                } else {
+                    setGameState('PLAYING');
+                    setPlayerDeck(nextPDeck);
+                    setAiDeck(nextADeck);
+                    setCurrentPlayerCard(nextPDeck[0]);
+                    setCurrentAiCard(nextADeck[0]);
+                    setStatusText('Dealt next round! Choose another premium stat.');
+                }
+            };
+
+            return (
+                <div class="flex-grow flex flex-col justify-between max-w-6xl w-full mx-auto p-4">
+                    {/* Header */}
+                    <header class="flex flex-col sm:flex-row justify-between items-center py-4 border-b border-slate-850 gap-4 mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-[#3D195B] rounded-xl flex items-center justify-center border border-[#00ff87]/30 shadow-lg">
+                                <span class="text-[#00ff87] font-black text-xl">PL</span>
+                            </div>
+                            <div>
+                                <h1 class="text-xl font-black text-[#00ff87] tracking-wider uppercase">Base44 Trumps</h1>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">React Playroom Edition</p>
+                            </div>
+                        </div>
+
+                        {/* Scores */}
+                        <div class="flex items-center space-x-5 bg-slate-900 px-5 py-2 rounded-xl border border-slate-800">
+                            <div class="text-center">
+                                <div class="text-[9px] text-slate-400 font-bold uppercase font-sans">You</div>
+                                <div class="text-md font-black text-[#00ff87]">{playerDeck.length} cards</div>
+                            </div>
+                            <div class="h-6 w-[1px] bg-slate-800"></div>
+                            <div class="text-center">
+                                <div class="text-[9px] text-slate-400 font-bold uppercase font-sans">Rival</div>
+                                <div class="text-md font-black text-rose-500">{aiDeck.length} cards</div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Main Platform Screen */}
+                    <div class="flex-grow flex flex-col justify-center items-center">
+                        {gameState === 'GAME_OVER' ? (
+                            <div class="max-w-md w-full text-center bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-4">
+                                <span class="text-5xl">🏆</span>
+                                <h2 class="text-2xl font-black text-[#00ff87] uppercase tracking-wide">
+                                    {playerDeck.length > 0 ? "Grand Golden Boot Winner!" : "Defeat in overtime!"}
+                                </h2>
+                                <p class="text-sm text-slate-400">
+                                    {playerDeck.length > 0 ? "Stunning team strategy. You claimed every physical card available!" : "Rival database cards took the final point. Try again!"}
+                                </p>
+                                <button onClick={startGame} class="w-full bg-[#00ff87] hover:bg-emerald-400 text-slate-105 font-black py-3 rounded-xl uppercase text-xs tracking-wider transition-all">
+                                    Re-Launch Tournament
+                                </button>
+                            </div>
+                        ) : gameState === 'DEALING' ? (
+                            <div class="text-center space-y-4 animate-pulse">
+                                <div class="inline-block w-16 h-16 rounded-full border-4 border-t-[#00ff87] border-indigo-900 animate-spin"></div>
+                                <h3 class="text-md font-black uppercase text-[#00ff87] tracking-widest">Shuffling official database rosters...</h3>
+                            </div>
+                        ) : (
+                            <div class="w-full flex flex-col items-center">
+                                {/* Match Banner */}
+                                <div class="text-center uppercase text-xs font-bold tracking-widest mb-6">
+                                    <span class={`px-4 py-1.5 rounded-full border ${roundWinner === 'PLAYER' ? 'border-[#00ff87] bg-emerald-950/20 text-[#00ff87]' : roundWinner === 'AI' ? 'border-rose-500 bg-rose-950/20 text-rose-500' : 'border-slate-850 bg-slate-900 text-slate-400'}`}>
+                                        {statusText}
+                                    </span>
+                                </div>
+
+                                {/* Arenas Decks */}
+                                <div class="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-14 w-full">
+                                    {/* Player card */}
+                                    {currentPlayerCard && (
+                                        <div class="space-y-2">
+                                            <div class="text-[9px] text-[#00ff87] font-bold text-center uppercase tracking-widest">Your Match Sender</div>
+                                            <TopTrumpsCard
+                                                player={currentPlayerCard.player}
+                                                team={currentPlayerCard.team}
+                                                isShiny={true}
+                                                activeStat={activeStat}
+                                                isClickable={!activeStat}
+                                                onStatSelect={selectStat}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {/* Duel Shield Indicator */}
+                                    <div class="w-12 h-12 bg-slate-900 border-2 border-slate-800 rounded-full flex items-center justify-center font-black text-xs text-slate-500">
+                                        VS
+                                    </div>
+
+                                    {/* Rival Card Container with custom responsive pure CSS 3D wrapper */}
+                                    {currentAiCard && (
+                                        <div class="space-y-2">
+                                            <div class="text-[9px] text-rose-500 font-bold text-center uppercase tracking-widest">AI Defending Package</div>
+                                            <div class="relative w-72 h-[450px] perspective-preserve">
+                                                <div 
+                                                    className="relative w-full h-full transition-transform duration-700 ease-out"
+                                                    style={{ 
+                                                        transformStyle: 'preserve-3d',
+                                                        transform: isAiFlipped ? 'rotateY(180deg)' : 'none'
+                                                    }}
+                                                >
+                                                    {/* Card Back State */}
+                                                    <div className="absolute inset-0 w-full h-full backface-hidden z-20" style={{ transform: 'none' }}>
+                                                        <div className="w-full h-full bg-[#3D195B] border-4 border-indigo-900 rounded-3xl flex flex-col items-center justify-between p-6 shadow-2xl overflow-hidden relative">
+                                                            <div className="w-14 h-14 bg-black/30 rounded-full flex items-center justify-center border border-white/10">
+                                                                <span className="text-2xl">🦁</span>
+                                                            </div>
+                                                            <div className="text-center">
+                                                                <div className="text-[#00ff87] font-black text-2xl tracking-widest leading-none">TRUMPS</div>
+                                                                <div className="text-[9px] uppercase tracking-widest text-white/50">Premier League</div>
+                                                            </div>
+                                                            <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 font-bold uppercase text-[9px] tracking-widest px-4 py-1.5 rounded-full">
+                                                                Facedown Deck
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Card Front State (Flipped) */}
+                                                    <div className="absolute inset-0 w-full h-full backface-hidden" style={{ transform: 'rotateY(180deg)' }}>
+                                                        <TopTrumpsCard
+                                                            player={currentAiCard.player}
+                                                            team={currentAiCard.team}
+                                                            isShiny={false}
+                                                            activeStat={activeStat}
+                                                            isClickable={false}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Next Game Button trigger */}
+                                <div class="h-10 mt-8 flex items-center justify-center">
+                                    {activeStat && (
+                                        <button onClick={nextRound} class="bg-[#00ff87] hover:bg-emerald-400 text-slate-105 font-black uppercase text-xs tracking-widest px-8 py-3 rounded-xl shadow-lg transition-transform hover:scale-105">
+                                            Prepare Next Field Encounter ➔
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    <footer class="mt-8 text-center py-4 border-t border-slate-900 text-slate-500 text-[10px] font-bold uppercase">
+                        Optimized for modern sandboxes | Official Jakob Lingard Creator
+                    </footer>
+                </div>
+            );
+        };
+
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
