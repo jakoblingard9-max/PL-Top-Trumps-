@@ -1,0 +1,6 @@
+{
+  "name": "PL Top Trumps",
+  "description": "An advanced, fully-fledged Premier League Top Trumps game based off the 25/26 teams, complete with pass-and-play, AI, beautiful card designs, and rules explanation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
